@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Hedge Fund AI"/>
+  <meta name="theme-color" content="#0a0a0f"/>
+  <title>Hedge Fund AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:wght@300;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --s1: #111118;
+      --s2: #18181f;
+      --s3: #1f1f28;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.13);
+      --text: #f0f0f8;
+      --text2: #9090a8;
+      --text3: #4a4a62;
+      --gold: #c9a84c;
+      --gold-dim: rgba(201,168,76,0.13);
+      --green: #4caf7d;
+      --green-dim: rgba(76,175,125,0.13);
+      --red: #e05c5c;
+      --red-dim: rgba(224,92,92,0.13);
+      --amber: #e09a3c;
+      --amber-dim: rgba(224,154,60,0.13);
+      --blue: #5c8fe0;
+      --blue-dim: rgba(92,143,224,0.13);
+      --purple: #9b7fd4;
+      --purple-dim: rgba(155,127,212,0.13);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; flex-direction: column; min-height: 100vh; }
+    .screen.active { display: flex; }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      padding: calc(var(--safe-top) + 16px) 20px 16px;
+      background: var(--s1);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .topbar-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; }
+    .topbar-sub { font-size: 10px; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 1px; }
+    .icon-btn {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* ── SCROLL BODY ── */
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(80px + var(--safe-bottom));
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 10px 0 calc(10px + var(--safe-bottom));
+      background: var(--s1);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-icon { font-size: 20px; }
+    .nav-label { font-size: 10px; color: var(--text3); }
+    .nav-btn.active .nav-label { color: var(--gold); }
+    .nav-btn.active .nav-dot { background: var(--gold); }
+    .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+
+    /* ── SEARCH SCREEN ── */
+    .search-hero {
+      padding: 24px 0 8px;
+      text-align: center;
+    }
+    .search-hero-title {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .search-hero-sub { font-size: 13px; color: var(--text2); }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+    .ticker-input {
+      flex: 1;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.04em;
+      outline: none;
+    }
+    .ticker-input:focus { border-color: var(--gold); }
+    .ticker-input::placeholder { color: var(--text3); font-size: 14px; font-family: 'DM Sans', sans-serif; }
+
+    .go-btn {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--gold);
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.2s;
+    }
+    .go-btn:active { opacity: 0.75; }
+    .go-btn:disabled { opacity: 0.4; }
+
+    .quick-label { font-size: 11px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .chip {
+      padding: 8px 14px;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+    /* ── RESULT CARDS ── */
+    .result-hero {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .result-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .result-ticker { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 600; line-height: 1; }
+    .result-name { font-size: 12px; color: var(--text2); margin-top: 4px; }
+    .verdict-pill {
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: 'DM Mono', monospace;
+    }
+    .verdict-KOPEN { background: var(--green-dim); color: var(--green); }
+    .verdict-HOUDEN { background: var(--amber-dim); color: var(--amber); }
+    .verdict-VERKOPEN { background: var(--red-dim); color: var(--red); }
+
+    .result-reason { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 14px; }
+
+    .broker-strip {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .broker-strip-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+
+    .risk-strip {
+      background: var(--amber-dim);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--amber);
+      margin-top: 10px;
+    }
+
+    /* VOTE BAR */
+    .vote-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .vote-box { flex: 1; background: var(--s1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; text-align: center; }
+    .vote-num { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; }
+    .vote-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    /* SIGNALS */
+    .signals-card { background: var(--s1); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .card-title { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 14px; }
+    .signal-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .signal-row:last-child { margin-bottom: 0; }
+    .signal-name { font-size: 12px; color: var(--text2); width: 100px; flex-shrink: 0; }
+    .signal-bar-wrap { flex: 1; height: 4px; background: var(--s3); border-radius: 2px; overflow: hidden; }
+    .signal-bar { height: 100%; border-radius: 2px; }
+    .signal-val { font-size: 11px; font-family: 'DM Mono', monospace; font-weight: 500; width: 56px; text-align: right; flex-shrink: 0; }
+
+    /* MANAGERS */
+    .managers-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .mgr-card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .mgr-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .mgr-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+    .mgr-name { font-size: 13px; font-weight: 500; }
+    .mgr-style { font-size: 11px; color: var(--text3); }
+    .mgr-verdict-pill { margin-left: auto; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 10px; font-family: 'DM Mono', monospace; }
+    .mgr-text { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+    /* NEWS */
+    .news-card { background: var(--s1); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
+    .news-item { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .news-item:last-child { border-bottom: none; }
+    .news-dot { width: 4px; border-radius: 2px; flex-shrink: 0; min-height: 36px; }
+    .news-headline { font-size: 12px; color: var(--text); line-height: 1.4; }
+    .news-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+    /* ── WATCHLIST SCREEN ── */
+    .wl-add-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .wl-input {
+      flex: 1;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      outline: none;
+    }
+    .wl-input:focus { border-color: var(--gold); }
+    .wl-add-btn {
+      width: 46px; height: 46px;
+      border-radius: 12px;
+      background: var(--gold);
+      border: none;
+      font-size: 22px;
+      color: #000;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .wl-item {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .wl-item:active { border-color: var(--gold); }
+    .wl-ticker { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; }
+    .wl-name-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .wl-right { display: flex; align-items: center; gap: 10px; }
+    .wl-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 10px; font-family: 'DM Mono', monospace; }
+    .del-btn { font-size: 18px; color: var(--text3); padding: 4px 6px; }
+
+    /* ── SETTINGS SCREEN ── */
+    .settings-group { background: var(--s1); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+    .settings-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); padding: 16px 16px 8px; }
+    .settings-row { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .settings-row:first-of-type { border-top: none; }
+    .settings-row-label { font-size: 13px; color: var(--text2); }
+    .settings-input {
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      width: 100%;
+      outline: none;
+    }
+    .settings-input:focus { border-color: var(--gold); }
+
+    .broker-toggle { display: flex; gap: 8px; }
+    .broker-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .broker-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+    .save-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--gold);
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      margin-top: 4px;
+    }
+    .save-btn:active { opacity: 0.8; }
+
+    .saved-toast {
+      position: fixed;
+      bottom: calc(80px + var(--safe-bottom) + 12px);
+      left: 50%; transform: translateX(-50%);
+      background: var(--green);
+      color: #000;
+      padding: 10px 24px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .saved-toast.show { opacity: 1; }
+
+    /* ── LOADING ── */
+    .loading-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px;
+      text-align: center;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--text2); }
+    .loading-ticker { font-family: 'Fraunces', serif; font-size: 22px; color: var(--text); }
+
+    /* ── EMPTY ── */
+    .empty { text-align: center; padding: 48px 24px; color: var(--text3); }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; }
+
+    .disclaimer { font-size: 11px; color: var(--text3); text-align: center; padding: 8px 0 4px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<!-- ══ SCREEN: ANALYSE ══ -->
+<div class="screen active" id="screen-analyse">
+  <div class="topbar">
+    <div>
+      <div class="topbar-sub">AI Hedge Fund</div>
+      <div class="topbar-title">Capital Advisor</div>
+    </div>
+    <div class="icon-btn" id="settingsShortcut" onclick="goTo('settings')" title="Instellingen">⚙</div>
+  </div>
+
+  <div class="scroll-body" id="analyseBody">
+    <div class="search-hero">
+      <div class="search-hero-title">Analyseer aandeel</div>
+      <div class="search-hero-sub">6 legendarische beleggers — direct advies</div>
+    </div>
+
+    <div class="search-box">
+      <input class="ticker-input" id="tickerInput" type="text" placeholder="ASML, NVDA, AAPL..." autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();runAnalysis()}" />
+      <button class="go-btn" id="goBtn" onclick="runAnalysis()">→</button>
+    </div>
+
+    <div class="quick-label">Populaire aandelen</div>
+    <div class="quick-chips">
+      <div class="chip" onclick="quickAnalyze('ASML')">ASML</div>
+      <div class="chip" onclick="quickAnalyze('NVDA')">NVDA</div>
+      <div class="chip" onclick="quickAnalyze('AAPL')">AAPL</div>
+      <div class="chip" onclick="quickAnalyze('MSFT')">MSFT</div>
+      <div class="chip" onclick="quickAnalyze('TSLA')">TSLA</div>
+      <div class="chip" onclick="quickAnalyze('SHELL')">SHELL</div>
+      <div class="chip" onclick="quickAnalyze('AMZN')">AMZN</div>
+      <div class="chip" onclick="quickAnalyze('GOOGL')">GOOGL</div>
+    </div>
+
+    <div class="disclaimer">⚠ Educatief hulpmiddel · Geen financieel advies</div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: WATCHLIST ══ -->
+<div class="screen" id="screen-watchlist">
+  <div class="topbar">
+    <div>
+      <div class="topbar-sub">Mijn lijst</div>
+      <div class="topbar-title">Watchlist</div>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div class="wl-add-row">
+      <input class="wl-input" id="wlInput" placeholder="Ticker toevoegen..." autocapitalize="characters" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addWatchlist()}" />
+      <button class="wl-add-btn" onclick="addWatchlist()">+</button>
+    </div>
+    <div id="wlList"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: INSTELLINGEN ══ -->
+<div class="screen" id="screen-settings">
+  <div class="topbar">
+    <div>
+      <div class="topbar-sub">Configuratie</div>
+      <div class="topbar-title">Instellingen</div>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div class="settings-group">
+      <div class="settings-label">API Keys</div>
+      <div class="settings-row">
+        <div class="settings-row-label">Anthropic API Key <span style="color:var(--red);font-size:11px;">(verplicht)</span></div>
+        <input class="settings-input" type="password" id="apiKeyInput" placeholder="sk-ant-..." />
+        <div style="font-size:11px;color:var(--text3);">Haal op via console.anthropic.com · Gratis account, betaal per gebruik (~€0,003 per analyse)</div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">NewsAPI Key <span style="color:var(--text3);font-size:11px;">(optioneel — voor live nieuws)</span></div>
+        <input class="settings-input" type="password" id="newsKeyInput" placeholder="Gratis op newsapi.org..." />
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-label">Broker Platform</div>
+      <div class="settings-row">
+        <div class="broker-toggle">
+          <button class="broker-btn active" id="btnT212" onclick="setBroker('t212')">Trading 212</button>
+          <button class="broker-btn" id="btnTR" onclick="setBroker('tr')">Trade Republic</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveSettings()">Opslaan</button>
+
+    <div style="margin-top:20px;background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:16px;">
+      <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">Hoe te gebruiken op telefoon</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;">
+        1. Deel deze pagina via je browser<br>
+        2. Kies <strong style="color:var(--text)">"Voeg toe aan beginscherm"</strong><br>
+        3. De app staat dan als icoon op je telefoon<br>
+        4. Werkt als een echte app, ook offline te openen
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:16px;">⚠ Je API key wordt alleen lokaal opgeslagen op dit apparaat en nooit gedeeld.</div>
+  </div>
+</div>
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bottom-nav">
+  <div class="nav-btn active" id="nav-analyse" onclick="goTo('analyse')">
+    <div class="nav-icon">📊</div>
+    <div class="nav-dot"></div>
+    <div class="nav-label">Analyseer</div>
+  </div>
+  <div class="nav-btn" id="nav-watchlist" onclick="goTo('watchlist')">
+    <div class="nav-icon">★</div>
+    <div class="nav-dot"></div>
+    <div class="nav-label">Watchlist</div>
+  </div>
+  <div class="nav-btn" id="nav-settings" onclick="goTo('settings')">
+    <div class="nav-icon">⚙</div>
+    <div class="nav-dot"></div>
+    <div class="nav-label">Instellingen</div>
+  </div>
+</nav>
+
+<div class="saved-toast" id="toast">✓ Opgeslagen</div>
+
+<script>
+// ── STATE ──
+let cfg = { apiKey:'', newsApiKey:'', broker:'t212' };
+let watchlist = [];
+let currentScreen = 'analyse';
+
+const managers = [
+  {id:'buffett', name:'Buffett', style:'Value', color:'#1d3022', text:'#4caf7d', initials:'WB'},
+  {id:'munger', name:'Munger', style:'Mental Models', color:'#2e220f', text:'#e09a3c', initials:'CM'},
+  {id:'dalio', name:'Dalio', style:'Macro', color:'#0f1e2e', text:'#5c8fe0', initials:'RD'},
+  {id:'griffin', name:'Griffin', style:'Quant', color:'#1e1030', text:'#9b7fd4', initials:'KG'},
+  {id:'cohen', name:'Cohen', style:'Momentum', color:'#2e0f0f', text:'#e05c5c', initials:'SC'},
+  {id:'ackman', name:'Ackman', style:'Activist', color:'#2e1f0a', text:'#c9a84c', initials:'BA'},
+];
+
+// ── NAV ──
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.getElementById('nav-' + screen).classList.add('active');
+  currentScreen = screen;
+  if (screen === 'watchlist') renderWatchlist();
+}
+
+// ── CONFIG ──
+function loadConfig() {
+  try {
+    const s = localStorage.getItem('hf_mobile_cfg');
+    if (s) cfg = JSON.parse(s);
+    const w = localStorage.getItem('hf_mobile_wl');
+    if (w) watchlist = JSON.parse(w);
+  } catch(e) {}
+  document.getElementById('apiKeyInput').value = cfg.apiKey || '';
+  document.getElementById('newsKeyInput').value = cfg.newsApiKey || '';
+  setBroker(cfg.broker || 't212', false);
+}
+
+function saveSettings() {
+  cfg.apiKey = document.getElementById('apiKeyInput').value.trim();
+  cfg.newsApiKey = document.getElementById('newsKeyInput').value.trim();
+  localStorage.setItem('hf_mobile_cfg', JSON.stringify(cfg));
+  showToast('✓ Opgeslagen!');
+}
+
+function setBroker(b, save=true) {
+  cfg.broker = b;
+  document.getElementById('btnT212').classList.toggle('active', b==='t212');
+  document.getElementById('btnTR').classList.toggle('active', b==='tr');
+  if (save) localStorage.setItem('hf_mobile_cfg', JSON.stringify(cfg));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── WATCHLIST ──
+function renderWatchlist() {
+  const el = document.getElementById('wlList');
+  if (!watchlist.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">★</div><div class="empty-text">Voeg aandelen toe om te volgen</div></div>';
+    return;
+  }
+  el.innerHTML = watchlist.map((w,i) => `
+    <div class="wl-item" onclick="analyzeFromWl('${w.ticker}')">
+      <div>
+        <div class="wl-ticker">${w.ticker}</div>
+        <div class="wl-name-sub">${w.name || w.ticker}</div>
+      </div>
+      <div class="wl-right">
+        ${w.verdict ? `<span class="wl-badge verdict-${w.verdict}">${w.verdict}</span>` : ''}
+        <span class="del-btn" onclick="event.stopPropagation();removeWl(${i})">×</span>
+      </div>
+    </div>`).join('');
+}
+
+function addWatchlist() {
+  const v = document.getElementById('wlInput').value.trim().toUpperCase();
+  if (!v || watchlist.find(w => w.ticker === v)) return;
+  watchlist.push({ ticker: v, name: v, verdict: null });
+  localStorage.setItem('hf_mobile_wl', JSON.stringify(watchlist));
+  document.getElementById('wlInput').value = '';
+  renderWatchlist();
+}
+
+function removeWl(i) {
+  watchlist.splice(i, 1);
+  localStorage.setItem('hf_mobile_wl', JSON.stringify(watchlist));
+  renderWatchlist();
+}
+
+function analyzeFromWl(ticker) {
+  document.getElementById('tickerInput').value = ticker;
+  goTo('analyse');
+  runAnalysis();
+}
+
+// ── ANALYSIS ──
+function quickAnalyze(t) {
+  document.getElementById('tickerInput').value = t;
+  runAnalysis();
+}
+
+function showLoading(ticker) {
+  document.getElementById('analyseBody').innerHTML = `
+    <div class="loading-screen">
+      <div class="spinner"></div>
+      <div class="loading-ticker">${ticker}</div>
+      <div class="loading-text">Nieuws ophalen en adviseurs raadplegen...</div>
+    </div>`;
+}
+
+async function runAnalysis() {
+  const ticker = document.getElementById('tickerInput') ? document.getElementById('tickerInput').value.trim().toUpperCase() : '';
+  if (!ticker) return;
+
+  if (!cfg.apiKey) {
+    alert('Voer eerst een Anthropic API key in via Instellingen.');
+    goTo('settings');
+    return;
+  }
+
+  showLoading(ticker);
+
+  // Optional news fetch
+  let newsContext = 'Geen externe nieuwsbron. Gebruik je eigen kennis voor recente context.';
+  if (cfg.newsApiKey) {
+    try {
+      const nr = await fetch(`https://newsapi.org/v2/everything?q=${encodeURIComponent(ticker)}&language=en&sortBy=publishedAt&pageSize=4&apiKey=${cfg.newsApiKey}`);
+      const nd = await nr.json();
+      if (nd.articles && nd.articles.length) {
+        newsContext = 'Recent nieuws:\n' + nd.articles.slice(0,4).map(a => `- ${a.title} (${a.source.name})`).join('\n');
+      }
+    } catch(e) {}
+  }
+
+  const broker = cfg.broker === 't212' ? 'Trading 212' : 'Trade Republic';
+  const brokerCtx = cfg.broker === 't212'
+    ? 'Trading 212: geen commissie, fractional shares beschikbaar, AutoInvest functie, let op valutawissel bij USD.'
+    : 'Trade Republic: savings plans vanaf €1, 1% cashback, 1 handelsvenue dus gebruik limietorders.';
+
+  const prompt = `Je bent een AI hedge fund advisor. Analyseer: "${ticker}"
+
+Broker: ${broker} — ${brokerCtx}
+${newsContext}
+
+Geef ALLEEN valide JSON, geen markdown:
+{
+  "companyName": "naam",
+  "sector": "sector",
+  "consensus": "KOPEN|HOUDEN|VERKOPEN",
+  "consensusReden": "2 zinnen",
+  "brokerTip": "concreet praktisch tip voor ${broker}",
+  "risicoWaarschuwing": "1 zin specifiek risico",
+  "managers": {
+    "buffett": {"analyse":"2 zinnen value perspectief","verdict":"KOPEN|HOUDEN|VERKOPEN"},
+    "munger": {"analyse":"2 zinnen mentale modellen","verdict":"KOPEN|HOUDEN|VERKOPEN"},
+    "dalio": {"analyse":"2 zinnen macro perspectief","verdict":"KOPEN|HOUDEN|VERKOPEN"},
+    "griffin": {"analyse":"2 zinnen kwantitatief","verdict":"KOPEN|HOUDEN|VERKOPEN"},
+    "cohen": {"analyse":"2 zinnen momentum","verdict":"KOPEN|HOUDEN|VERKOPEN"},
+    "ackman": {"analyse":"2 zinnen activist","verdict":"KOPEN|HOUDEN|VERKOPEN"}
+  },
+  "signals": [
+    {"name":"Waardering","score":0.0,"label":"tekst"},
+    {"name":"Momentum","score":0.0,"label":"tekst"},
+    {"name":"Fundamentals","score":0.0,"label":"tekst"},
+    {"name":"Macro","score":0.0,"label":"tekst"},
+    {"name":"Nieuws","score":0.0,"label":"tekst"}
+  ],
+  "news": [
+    {"headline":"item","sentiment":"positief|negatief|neutraal","bron":"bron"},
+    {"headline":"item","sentiment":"positief|negatief|neutraal","bron":"bron"},
+    {"headline":"item","sentiment":"positief|negatief|neutraal","bron":"bron"}
+  ]
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': cfg.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        system: 'Je bent een professionele beleggingsadviseur AI. Stuur altijd valide JSON terug zonder markdown.',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const raw = data.content.filter(b => b.type==='text').map(b=>b.text).join('');
+    const result = JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+    // Update watchlist
+    const wli = watchlist.find(w => w.ticker === ticker);
+    if (wli) { wli.name = result.companyName || ticker; wli.verdict = result.consensus; }
+    localStorage.setItem('hf_mobile_wl', JSON.stringify(watchlist));
+
+    renderResult(ticker, result);
+
+  } catch(err) {
+    document.getElementById('analyseBody').innerHTML = `
+      <div style="padding:24px 16px;">
+        <div class="search-box">
+          <input class="ticker-input" id="tickerInput" value="${ticker}" autocapitalize="characters" onkeydown="if(event.key==='Enter')runAnalysis()"/>
+          <button class="go-btn" onclick="runAnalysis()">→</button>
+        </div>
+        <div style="background:var(--red-dim);border-radius:14px;padding:16px;font-size:13px;color:var(--red);margin-top:8px;">
+          Fout: ${err.message}<br><br>
+          Controleer je API key in Instellingen.
+        </div>
+      </div>`;
+  }
+}
+
+function renderResult(ticker, r) {
+  const vc = r.consensus === 'KOPEN' ? 'var(--green)' : r.consensus === 'VERKOPEN' ? 'var(--red)' : 'var(--amber)';
+  const buyC = Object.values(r.managers).filter(m=>m.verdict==='KOPEN').length;
+  const holdC = Object.values(r.managers).filter(m=>m.verdict==='HOUDEN').length;
+  const sellC = Object.values(r.managers).filter(m=>m.verdict==='VERKOPEN').length;
+
+  const brokerColor = cfg.broker==='t212' ? 'var(--blue)' : 'var(--purple)';
+  const brokerBg = cfg.broker==='t212' ? 'var(--blue-dim)' : 'var(--purple-dim)';
+
+  const signalsHtml = (r.signals||[]).map(s => {
+    const pct = Math.round(s.score * 100);
+    const bc = s.score > 0.6 ? 'var(--green)' : s.score < 0.4 ? 'var(--red)' : 'var(--amber)';
+    return `<div class="signal-row">
+      <span class="signal-name">${s.name}</span>
+      <div class="signal-bar-wrap"><div class="signal-bar" style="width:${pct}%;background:${bc}"></div></div>
+      <span class="signal-val" style="color:${bc}">${s.label}</span>
+    </div>`;
+  }).join('');
+
+  const mgrsHtml = managers.map(m => {
+    const info = r.managers[m.id]; if (!info) return '';
+    const mvc = info.verdict==='KOPEN' ? 'var(--green)' : info.verdict==='VERKOPEN' ? 'var(--red)' : 'var(--amber)';
+    const mvbg = info.verdict==='KOPEN' ? 'var(--green-dim)' : info.verdict==='VERKOPEN' ? 'var(--red-dim)' : 'var(--amber-dim)';
+    return `<div class="mgr-card">
+      <div class="mgr-header">
+        <div class="mgr-avatar" style="background:${m.color};color:${m.text}">${m.initials}</div>
+        <div><div class="mgr-name">${m.name}</div><div class="mgr-style">${m.style}</div></div>
+        <span class="mgr-verdict-pill" style="background:${mvbg};color:${mvc}">${info.verdict}</span>
+      </div>
+      <div class="mgr-text">${info.analyse}</div>
+    </div>`;
+  }).join('');
+
+  const newsHtml = (r.news||[]).map(n => {
+    const nc = n.sentiment==='positief' ? 'var(--green)' : n.sentiment==='negatief' ? 'var(--red)' : 'var(--text3)';
+    return `<div class="news-item">
+      <div class="news-dot" style="background:${nc}"></div>
+      <div><div class="news-headline">${n.headline}</div><div class="news-meta">${n.bron} · ${n.sentiment}</div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('analyseBody').innerHTML = `
+    <div style="padding-top:8px;">
+      <div class="search-box">
+        <input class="ticker-input" id="tickerInput" value="${ticker}" autocapitalize="characters" onkeydown="if(event.key==='Enter')runAnalysis()"/>
+        <button class="go-btn" id="goBtn" onclick="runAnalysis()">→</button>
+      </div>
+
+      <div class="result-hero">
+        <div class="result-row">
+          <div>
+            <div class="result-ticker">${ticker}</div>
+            <div class="result-name">${r.companyName||''} · ${r.sector||''}</div>
+          </div>
+          <div class="verdict-pill verdict-${r.consensus}">${r.consensus}</div>
+        </div>
+        <div class="result-reason">${r.consensusReden||''}</div>
+        <div class="broker-strip" style="background:${brokerBg};">
+          <div class="broker-strip-label" style="color:${brokerColor};">${cfg.broker==='t212'?'Trading 212':'Trade Republic'}</div>
+          <div style="font-size:12px;color:var(--text2);">${r.brokerTip||''}</div>
+        </div>
+        ${r.risicoWaarschuwing ? `<div class="risk-strip">⚠ ${r.risicoWaarschuwing}</div>` : ''}
+      </div>
+
+      <div class="vote-row">
+        <div class="vote-box"><div class="vote-num" style="color:var(--green)">${buyC}</div><div class="vote-label">Kopen</div></div>
+        <div class="vote-box"><div class="vote-num" style="color:var(--amber)">${holdC}</div><div class="vote-label">Houden</div></div>
+        <div class="vote-box"><div class="vote-num" style="color:var(--red)">${sellC}</div><div class="vote-label">Verkopen</div></div>
+      </div>
+
+      <div class="signals-card">
+        <div class="card-title">Signalen</div>
+        ${signalsHtml}
+      </div>
+
+      <div class="card-title" style="padding:0 4px 10px;">Adviseurs</div>
+      <div class="managers-list">${mgrsHtml}</div>
+
+      ${newsHtml ? `<div class="news-card">${newsHtml}</div>` : ''}
+
+      <div class="disclaimer">⚠ Educatief hulpmiddel · Geen financieel advies · Doe altijd eigen onderzoek</div>
+    </div>`;
+}
+
+loadConfig();
+</script>
+</body>
+</html>
